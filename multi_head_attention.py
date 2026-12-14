@@ -1,5 +1,6 @@
 import torch
 
+
 def multi_head_attention():
     # inputs (a batch containing 1 input sequence)
     inputs = torch.tensor([
@@ -88,13 +89,31 @@ def multi_head_attention():
     #   Token 2: [2.0778, -0.0338, 4.9064]
     #   Token 3: [0.9052,  0.0050, 1.1749]
 
-    keys = keys.transpose(1, 2)
     queries = queries.transpose(1, 2)
+    keys = keys.transpose(1, 2)
     values = values.transpose(1, 2)
 
     print("Transposed queries matrix: \n", queries)
     print("Transposed keys matrix: \n", keys)
     print("Transposed values matrix: \n", values)
+
+    # attn_scores =  queries @ keys.Transpose(2,3)
+    print("Queries matrix: \n", queries)
+    print("Keys.transpose(2,3): \n", keys.transpose(2, 3))
+
+    attn_scores = queries @ keys.transpose(2, 3)  # Dot product for each head
+    print("attn_scores: \n", attn_scores)
+
+    mask = torch.triu(torch.ones([num_tokens, num_tokens]), diagonal=1)
+    print("mask: \n", mask)
+    attn_scores.masked_fill_(mask.bool(), -torch.inf)
+    print("attn_scores: \n", attn_scores)
+    attn_weights = torch.softmax(attn_scores / keys.shape[-1] ** 0.5, dim=-1)
+    print("attn_weights: \n", attn_weights)
+
+    context_vec = (attn_weights @ values).transpose(1, 2)
+    context_vec = context_vec.contiguous().view(b, num_tokens, d_out)
+    print("Context vectors: \n", context_vec)
 
 if __name__ == "__main__":
     multi_head_attention()
